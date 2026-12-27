@@ -2654,8 +2654,14 @@ const SND=(()=>{
     const t2=t+.16;kick(t2,b,1);nz(t2,1.6,'highpass',3500,.45,b);nz(t2,.5,'bandpass',6000,.25,b,.5);
     [60,64,67,72,76].forEach((m,i)=>{osc(t2,'sawtooth',mf(m),1.3,.075,b,3500,.012);osc(t2,'square',mf(m),.9,.025,b,2000,.012)});
     setTimeout(()=>duck(false),1400)}
+  /* 승리: 경쾌하게 올라가는 '띠리리링' + 반짝이는 종소리 */
+  function win(big){if(!sfxOn||!init())return;ac.resume();const t=ac.currentTime+.02,b=sfxG;
+    const notes=big?[72,76,79,84,88,91]:[72,76,79,84];
+    notes.forEach((m,i)=>{const tt=t+i*.075;osc(tt,'square',mf(m),.12,.1,b,4500);osc(tt,'triangle',mf(m+12),.22,.13,b)});
+    const te=t+notes.length*.075;[84,88,91].forEach(m=>osc(te,'sine',mf(m+12),.7,.06,b));nz(te,.25,'highpass',7000,.12,b);
+    if(big)setTimeout(tada,notes.length*75+80)}
   function setSfx(on){sfxOn=on;try{localStorage.setItem(KEY+'-sfx',on?'1':'0')}catch(e){}}
-  return {start,stop,setVol,loadFile,builtin,drumroll,tada,setSfx,get musicOn(){return musicOn},get sfxOn(){return sfxOn},get vol(){return vol},get useFile(){return useFile}};
+  return {start,stop,setVol,loadFile,builtin,drumroll,tada,win,setSfx,get musicOn(){return musicOn},get sfxOn(){return sfxOn},get vol(){return vol},get useFile(){return useFile}};
 })();
 
 
@@ -2678,6 +2684,7 @@ const A={
     const iv=setInterval(()=>{const s=shuffle(CL);ev.groups=[s.slice(0,3),s.slice(3,6),s.slice(6,9)];ev.view=0;
       if(++n>=30){clearInterval(iv);S.drawing=false;SND.tada();commit();pop();return}commit()},90)},
   win(c){c=+c;const ev=E(),i=ev.view,cls=matchCls(ev,i);if(S.drawing||!cls.includes(c)||cls.some(x=>!x))return;
+    if(matchWin(ev,i)!==c)SND.win(i===3);
     if(i<3){if(ev.wins[i]!==c&&ev.final)ev.final=null;ev.wins[i]=c}else ev.final=c},
   mUndo(){const ev=E(),i=ev.view;if(i<3){ev.wins[i]=null;ev.final=null}else ev.final=null},
   mNext(){const ev=E();if(ev.view<3)ev.view++},
